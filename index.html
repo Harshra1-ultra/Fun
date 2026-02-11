@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fff5f7;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .cursive {
+            font-family: 'Dancing+Script', cursive;
+        }
+
+        .heart {
+            position: absolute;
+            pointer-events: none;
+            animation: float 6s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        .cupid-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        #noBtn {
+            position: relative;
+        }
+
+        #container {
+            z-index: 10;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .celebration-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container" class="text-center p-8 bg-white/80 backdrop-blur-sm rounded-3xl border-4 border-pink-200 shadow-2xl max-w-md mx-4">
+        <!-- Fancy Cupid SVG -->
+        <div class="mb-6 flex justify-center">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff4d6d"/>
+                <path d="M9 12L12 9L15 12M12 9V17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="18" cy="6" r="2" fill="#ffd166"/>
+            </svg>
+        </div>
+
+        <h1 class="text-4xl cursive text-pink-600 mb-4">Wait a second...</h1>
+        <p id="mainText" class="text-xl text-gray-700 mb-8 font-bold">
+            I've been calculating the data and... <br>
+            <span class="text-pink-500">Will you be my Valentine?</span> 🏹
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 min-h-[100px]">
+            <button id="yesBtn" class="cupid-btn bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full text-xl">
+                YES! ❤️
+            </button>
+            <button id="noBtn" class="cupid-btn bg-gray-200 text-gray-600 font-bold py-3 px-8 rounded-full text-xl">
+                No
+            </button>
+        </div>
+        
+        <p id="snarkyComment" class="mt-6 text-sm text-pink-400 italic h-6"></p>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="successScreen" class="celebration-overlay">
+        <h1 class="text-6xl cursive text-pink-600 mb-4 animate-bounce">YAYYYY! 🎉</h1>
+        <p class="text-2xl text-gray-800">I knew you couldn't resist my Cupid charms!</p>
+        <p class="text-lg mt-4 text-pink-500 font-bold">See you on the 14th! 🌹</p>
+        <div class="mt-8 text-8xl">🥰🌹✨</div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const snarkyComment = document.getElementById('snarkyComment');
+        const successScreen = document.getElementById('successScreen');
+        
+        let yesSize = 1;
+        let noSize = 1;
+        let clickCount = 0;
+
+        const messages = [
+            "Are you sure? Look how big the Yes button is!",
+            "Error 404: 'No' button is malfunctioning.",
+            "My cat will be very sad if you say no.",
+            "I have chocolate! Re-evaluate your choices!",
+            "You're clicking the wrong one, silly!",
+            "I can do this all day...",
+            "Just give in already! ❤️"
+        ];
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'heart';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 6000);
+        }
+
+        setInterval(createHeart, 300);
+
+        function handleNoInteraction() {
+            clickCount++;
+            
+            // Increase Yes size
+            yesSize += 0.4;
+            yesBtn.style.transform = `scale(${yesSize})`;
+            
+            // Decrease No size
+            noSize -= 0.15;
+            if (noSize <= 0.1) {
+                noBtn.style.display = 'none';
+            } else {
+                noBtn.style.transform = `scale(${noSize})`;
+            }
+
+            // Move No button slightly to make it harder to catch
+            const x = (Math.random() - 0.5) * 40;
+            const y = (Math.random() - 0.5) * 40;
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+
+            // Random funny message
+            snarkyComment.innerText = messages[Math.min(clickCount - 1, messages.length - 1)];
+            
+            // Visual feedback on container
+            document.getElementById('container').classList.add('shake');
+            setTimeout(() => document.getElementById('container').classList.remove('shake'), 500);
+        }
+
+        // Logic for "No" button
+        noBtn.addEventListener('mouseover', handleNoInteraction);
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            handleNoInteraction();
+        });
+
+        // Logic for "Yes" button
+        yesBtn.addEventListener('click', () => {
+            successScreen.style.display = 'flex';
+            // Simple confetti effect
+            for(let i=0; i<100; i++) {
+                setTimeout(createHeart, i * 20);
+            }
+        });
+    </script>
+</body>
+</html>
